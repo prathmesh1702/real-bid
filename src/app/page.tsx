@@ -1,43 +1,20 @@
 import { database } from "@/db/database";
-import { bids as bidsSchema, item } from "@/db/schema";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { revalidatePath } from "next/cache";
-import SignIn from "@/components/sign-in";
-import { auth } from "@/auth";
-import { SignOut } from "@/components/sign-out";
 
 const Homepage = async () => {
-  const session = await auth();
-
   const allItems = await database.query.item.findMany();
 
-  if (!session) return null;
-
-  const user = session.user;
-
-  if (!user) return null;
-
   return (
-    <main className="container mx-auto py-12">
-      {session ? <SignOut /> : <SignIn />}
-      <form
-        action={async (formData: FormData) => {
-          "use server";
-          await database.insert(item).values({
-            name: formData.get("name") as string,
-            userId: session?.user?.id!,
-          });
-          revalidatePath("/");
-        }}
-      >
-        <Input name="name" placeholder="Name your item" />
-        <Button type="submit">Post Item</Button>
-      </form>
+    <main className="container mx-auto py-12 space-y-8">
+      <h1 className="text-4xl font-bold mb-8">Items for Sale</h1>
 
-      {allItems.map((itm) => (
-        <div key={itm.id}>{itm.name}</div>
-      ))}
+      <div className="grid grid-cols-4 gap-8">
+        {allItems.map((itm) => (
+          <div key={itm.id} className="border p-8 rounded-xl">
+            {itm.name}
+            Starting Price: {itm.startingPrice}
+          </div>
+        ))}
+      </div>
     </main>
   );
 };
