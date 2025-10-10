@@ -3,9 +3,22 @@
 import { auth } from "@/auth";
 import { database } from "@/db/database";
 import { item } from "@/db/schema";
+import { getSignedUrlForS3Object } from "@/lib/s3";
 import { redirect } from "next/navigation";
 
-const createItemAction = async (formData: FormData) => {
+export const createUploadUrlAction = async (key: string, type: string) => {
+  return await getSignedUrlForS3Object(key, type);
+};
+
+const createItemAction = async ({
+  fileName,
+  name,
+  startingPrice,
+}: {
+  fileName: string;
+  name: string;
+  startingPrice: number;
+}) => {
   const session = await auth();
 
   if (!session) {
@@ -19,8 +32,9 @@ const createItemAction = async (formData: FormData) => {
   }
 
   await database.insert(item).values({
-    name: formData.get("name") as string,
-    startingPrice: Number(formData.get("startPrice")),
+    name,
+    startingPrice,
+    fileKey: fileName,
     userId: user.id,
   });
 
